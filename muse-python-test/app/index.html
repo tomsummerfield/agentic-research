@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text Stats Demo</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 24px; max-width: 640px; margin-inline: auto; }
+  textarea { width: 100%; min-height: 160px; font-size: 16px; padding: 12px; box-sizing: border-box; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+  .stat { border: 1px solid #ccc; border-radius: 12px; padding: 12px; text-align: center; }
+  .stat b { display: block; font-size: 24px; }
+</style>
+</head>
+<body>
+<h1>Text Stats</h1>
+<textarea id="text">Muse wrote this code, Muse tested this code, and Muse pushed it to GitHub.</textarea>
+<div class="stats">
+  <div class="stat"><b id="words">0</b>words</div>
+  <div class="stat"><b id="common">–</b>most common</div>
+  <div class="stat"><b id="reading">0</b>reading minutes</div>
+</div>
+<script>
+function words(text) { return text.toLowerCase().match(/[a-z0-9']+/g) || []; }
+function wordCount(text) { return words(text).length; }
+function mostCommonWord(text) {
+  const ws = words(text); if (!ws.length) return null;
+  const counts = {}; for (const w of ws) counts[w] = (counts[w] || 0) + 1;
+  const best = Math.max(...Object.values(counts));
+  return ws.find(w => counts[w] === best);
+}
+function readingTimeMinutes(text, wpm = 200) { return wordCount(text) / wpm; }
+function update() {
+  const text = document.getElementById('text').value;
+  document.getElementById('words').textContent = wordCount(text);
+  document.getElementById('common').textContent = mostCommonWord(text) || '–';
+  document.getElementById('reading').textContent = readingTimeMinutes(text).toFixed(2);
+}
+document.getElementById('text').addEventListener('input', update);
+update();
+</script>
+</body>
+</html>
